@@ -18,32 +18,31 @@ else:
 
 class HTTPRequest(object):
 
-     def __init__(self, url, method="GET", headers=None, body=None):
-         """
-         :param url: HTTP request URL.
-         :param method:  (optiona) HTTP method.
-         :param headers: (optional) Dictionary for HTTP request headers.
-         :param body: (optional) Dictionary for HTTP request body.
-         :param connect_timeout: (optional) HTTP connection timeout.
-         :param request_timeout: (optional) HTTP request timeout.
-         """
-         self.url = url
-         self.method = method
-         self.headers = headers
-         self.body = body
+    def __init__(self, url, method="GET", headers=None, body=None):
+        """
+        :param url: HTTP request URL.
+        :param method:  (optiona) HTTP method.
+        :param headers: (optional) Dictionary for HTTP request headers.
+        :param body: (optional) Dictionary for HTTP request body.
+        :param connect_timeout: (optional) HTTP connection timeout.
+        :param request_timeout: (optional) HTTP request timeout.
+        """
+        self.url = url
+        self.method = method
+        self.headers = headers
+        self.body = body
 
 
 class HTTPResponse(object):
 
-    def __init__(self, request, code, body,
-                 headers=None, reason=None):
+    def __init__(self, request, code, body, headers=None, reason=None):
         """
-         :param request: HTTPRequest instance.
-         :param code:  HTTP status code.
-         :param body: Raw bytes of HTTP response body.
-         :param headers: (optional) Dictionary for HTTP response headers.
-         :param reason: (optional) HTTP status reason.
-         """
+        :param request: HTTPRequest instance.
+        :param code:  HTTP status code.
+        :param body: Raw bytes of HTTP response body.
+        :param headers: (optional) Dictionary for HTTP response headers.
+        :param reason: (optional) HTTP status reason.
+        """
         self.request = request
         self.code = code
         self.body = body
@@ -56,10 +55,9 @@ class HTTPResponse(object):
         return False
 
     def json(self):
-        if sys.version_info >= (3, ) and sys.version_info < (3, 6):
-            return json.loads(self.body.decode("utf-8"),
-                              encoding="utf=8")
-        return json.loads(self.body, encoding="utf-8")
+        if sys.version_info >= (3,) and sys.version_info < (3, 6):
+            return json.loads(self.body.decode("utf-8"), encoding="utf=8")
+        return json.loads(self.body)
 
 
 class HTTPError(Exception):
@@ -71,6 +69,7 @@ class HTTPError(Exception):
 
     def __str__(self):
         return "HTTP {}: {}".format(self.code, self.reason)
+
     __repr__ = __str__
 
 
@@ -93,9 +92,7 @@ def utf8(value):
     if isinstance(value, (bytes, type(None))):
         return value
     if not isinstance(value, unicode_type):
-        raise TypeError(
-            "Expected bytes, unicode, or None; got %r" % type(value)
-        )
+        raise TypeError("Expected bytes, unicode, or None; got %r" % type(value))
     return value.encode("utf-8")
 
 
@@ -109,8 +106,7 @@ class HTTPSimpleClient(HTTPClientInterface):
 
     PATTERN = "(?:http.*://)?(?P<host>[^:/ ]+).?(?P<port>[0-9]*).*"
 
-    def __init__(self, connect_timeout=60, request_timeout=60,
-                 proxy=None):
+    def __init__(self, connect_timeout=60, request_timeout=60, proxy=None):
         self._connect_timeout = connect_timeout
         self._request_timeout = request_timeout
         if isinstance(proxy, (list, tuple)):
@@ -121,7 +117,7 @@ class HTTPSimpleClient(HTTPClientInterface):
                 raise ValueError("invalid proxy")
             self._proxy = (
                 result.group("host"),
-                int(result.group("port")) if result.group("port") else 80
+                int(result.group("port")) if result.group("port") else 80,
             )
         elif proxy is None:
             self._proxy = None
@@ -137,15 +133,11 @@ class HTTPSimpleClient(HTTPClientInterface):
 
         if result.scheme == "https":
             conn = httplib.HTTPSConnection(
-                host,
-                port=port,
-                timeout=self._connect_timeout
+                host, port=port, timeout=self._connect_timeout
             )
         else:
             conn = httplib.HTTPConnection(
-                host,
-                port=port,
-                timeout=self._connect_timeout
+                host, port=port, timeout=self._connect_timeout
             )
 
         if self._proxy:
@@ -157,7 +149,7 @@ class HTTPSimpleClient(HTTPClientInterface):
                 req.method,
                 "{}?{}".format(result.path, result.query),
                 body=utf8(req.body),
-                headers=req.headers
+                headers=req.headers,
             )
             response = conn.getresponse()
             res = HTTPResponse(
@@ -165,7 +157,7 @@ class HTTPSimpleClient(HTTPClientInterface):
                 code=response.status,
                 body=response.read(),
                 headers=dict(response.getheaders()),
-                reason=response.reason
+                reason=response.reason,
             )
         except socket.gaierror:
             # client network error, raise
